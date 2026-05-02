@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Интерактивный калькулятор: Сравни свои параметры с гигантским демоническим львом Рометто и обычным львом.">
+    <title>Калькулятор: Сравнение с Рометто</title>
+ 
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/favicon.png">
+ 
+    <style>
+        @font-face {
+            font-family: 'LionKing';
+            src: url('lion_king.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        body {
+            cursor: url('cursor_busy.png') 12 12, auto;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0f0f0f;
+            color: #d2b48c;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* Убраны глобальные transform для ссылок и кнопок во избежание дрожания */
+        a, button, input {
+            cursor: url('cursor_pointer.png') 12 12, pointer !important;
+        }
+        input { cursor: url('cursor_text.png') 12 12, text !important; }
+        
+        .en-text {
+            font-family: 'LionKing', Arial, sans-serif !important;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        h1, h2, h3 {
+            font-family: Arial, Helvetica, sans-serif;
+            letter-spacing: normal;
+            text-transform: uppercase;
+        }
+        
+        .nav-container-main { display: flex; justify-content: center; gap: 10px; width: 100%; max-width: 1100px; margin-bottom: 25px; flex-wrap: wrap; }
+        .nav-btn {
+            display: inline-block; padding: 12px 20px; border: 2px solid #e67e22; color: #e67e22; text-decoration: none; font-weight: bold; text-transform: uppercase;
+            border-radius: 5px; transition: all 0.2s ease; background: rgba(230, 126, 34, 0.05); text-align: center; font-size: 12px; white-space: nowrap;
+        }
+        .nav-btn:hover { background: #e67e22; color: #fff; box-shadow: 0 0 10px rgba(230, 126, 34, 0.5); }
+
+        /* ЗАГОЛОВОК */
+        .title-top-line {
+            display: block;
+            color: #c8a06a;
+            text-shadow: 0 0 8px rgba(200, 140, 60, 0.6), 0 0 20px rgba(180, 100, 20, 0.4);
+        }
+        .title-rometto {
+            display: block;
+            font-family: 'LionKing', Arial, sans-serif !important;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #a0522d;
+            text-shadow: 0 0 5px #ff6a00, 0 0 12px rgba(255, 106, 0, 0.75);
+            animation: romettoGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes romettoGlow {
+            from { color: #9a4820; text-shadow: 0 0 10px rgba(224, 90, 0, 0.65); }
+            to { color: #bf5a1e; text-shadow: 0 0 20px rgba(255, 122, 16, 0.85); }
+        }
+
+        /* КАЛЬКУЛЯТОР */
+        .calc-wrapper { width: 100%; max-width: 900px; margin-top: 20px; }
+        .calc-box { background: #111; border: 1px solid #333; border-radius: 12px; padding: 30px; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .calc-desc { text-align: center; color: #aaa; font-style: italic; font-size: 14px; margin-bottom: 25px; }
+        
+        .calc-category-title { 
+            color: #e67e22; font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; 
+            margin: 30px 0 15px; padding: 8px 15px; border-left: 4px solid #e67e22; background: rgba(230,126,34,0.1); 
+            border-radius: 0 6px 6px 0; display: flex; justify-content: space-between; align-items: center;
+        }
+        .calc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px; }
+        @media(max-width:600px){ .calc-inputs { grid-template-columns: 1fr; } }
+        
+        .calc-field label { display: block; color: #999; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .calc-field input { 
+            width: 100%; box-sizing: border-box; background: #1a1a1a; border: 1px solid #333; color: #d2b48c; 
+            padding: 12px 15px; border-radius: 6px; font-size: 15px; outline: none; transition: 0.3s; 
+        }
+        .calc-field input:focus { border-color: #e67e22; box-shadow: 0 0 10px rgba(230,126,34,0.3); background: #222; }
+        
+        .calc-btn-run { 
+            width: 100%; padding: 18px; margin-top: 30px; background: linear-gradient(135deg, #e67e22, #c0392b); 
+            border: none; color: #fff; font-size: 16px; font-weight: bold; text-transform: uppercase; 
+            border-radius: 8px; letter-spacing: 1px; transition: all 0.2s ease; box-shadow: 0 4px 15px rgba(230,126,34,0.4); 
+        }
+        .calc-btn-run:hover { filter: brightness(1.15); box-shadow: 0 0 25px rgba(230,126,34,0.7); }
+
+        /* РЕЗУЛЬТАТЫ */
+        #calc-results { margin-top: 40px; display: none; }
+        .result-block { margin-bottom: 30px; background: #151515; border: 1px solid #333; border-radius: 10px; padding: 20px; position: relative; overflow: hidden; }
+        .result-block::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #e67e22; }
+        
+        .res-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 15px; border-bottom: 1px dashed #333; padding-bottom: 10px; }
+        .res-title { font-weight: bold; color: #e67e22; font-size: 16px; text-transform: uppercase; }
+        .res-math { font-size: 13px; color: #777; }
+        
+        .res-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; }
+        .bar-label { width: 80px; font-size: 12px; color: #aaa; text-transform: uppercase; flex-shrink: 0; }
+        .bar-wrap { flex: 1; background: #222; border-radius: 4px; height: 20px; overflow: hidden; position: relative; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; padding-left: 8px; font-size: 10px; font-weight: bold; color: #000; white-space: nowrap; }
+        
+        .bar-you { background: linear-gradient(90deg, #3a86ff, #00d4ff); }
+        .bar-lion { background: linear-gradient(90deg, #f1c40f, #f39c12); }
+        .bar-rometto { background: linear-gradient(90deg, #e67e22, #c0392b); color: #fff !important; }
+        
+        .rometto-comment { 
+            background: rgba(230,126,34,0.05); padding: 15px; border-radius: 8px; 
+            font-style: italic; color: #d2b48c; position: relative; border: 1px solid rgba(230,126,34,0.2);
+            line-height: 1.5;
+        }
+        .rometto-comment::before { content: '💬 Рометто:'; display: block; font-weight: bold; color: #e67e22; font-style: normal; font-size: 12px; margin-bottom: 5px; text-transform: uppercase; }
+        .rometto-comment a { color: #e67e22; text-decoration: underline; font-style: normal; font-weight: bold; }
+
+        .calc-verdict { margin-top: 30px; padding: 20px; background: rgba(192,57,43,0.1); border: 2px dashed #c0392b; border-radius: 10px; text-align: center; color: #e67e22; font-size: 16px; font-weight: bold; }
+
+        .hidden { display: none !important; }
+        .toggle-btn { background: transparent; border: 1px solid #e67e22; color: #e67e22; padding: 4px 10px; border-radius: 4px; font-size: 10px; cursor: pointer; text-transform: uppercase; transition: 0.2s ease; }
+        .toggle-btn:hover { background: #e67e22; color: #000; }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animated-result { animation: slideIn 0.5s ease forwards; opacity: 0; }
+
+        /* КОНТАКТЫ И ФУТЕР ИЗ ОСНОВНОГО ФАЙЛА */
+        .contacts-block { display: flex; gap: 20px; margin-top: 15px; justify-content: center; flex-wrap: wrap; }
+        .contact-link { color: #d2b48c; text-decoration: none; font-weight: bold; display: flex; align-items: center; transition: 0.3s; border-bottom: 1px solid transparent; }
+        .contact-link:hover { color: #e67e22; border-bottom-color: #e67e22; filter: brightness(1.2); }
+        .contact-icon { width: 20px; height: 20px; margin-right: 8px; object-fit: contain; }
+        
+        .site-footer { width: 100%; max-width: 900px; margin-top: 60px; padding: 25px 0; border-top: 1px solid #333; text-align: center; font-size: 13px; color: #777; line-height: 1.6; }
+        .site-footer strong { color: #e67e22; }
+        .site-footer a { color: #d2b48c; text-decoration: none; border-bottom: 1px solid #444; transition: 0.3s; }
+        .site-footer a:hover { color: #e67e22; border-color: #e67e22; }
+    </style>
+</head>
+<body>
+
+    <h1 style="line-height:1.15; font-size:36px; font-weight:900; text-align: center; margin-top: 40px;">
+        <span class="title-top-line">СИСТЕМА СРАВНЕНИЯ С</span>
+        <span class="en-text title-rometto">ROMETTO</span>
+    </h1>
+
+    <div class="nav-container-main">
+        <a href="index.html" class="nav-btn">← Вернуться на главную</a>
+    </div>
+
+    <div class="calc-wrapper">
+        <div class="calc-box">
+            <p class="calc-desc">Заполни любые поля. Пустые будут проигнорированы.<br>Рометто уже точит когти, чтобы прокомментировать твои показатели.</p>
+
+            <!-- Группа 1: Базовые метрики -->
+            <div class="calc-category-title">📏 Общая физиология</div>
+            <div class="calc-inputs">
+                <div class="calc-field"><label>Твой Рост (см)</label><input type="number" id="inp-height" placeholder="Пример: 175"></div>
+                <div class="calc-field"><label>Твоя Масса (кг)</label><input type="number" id="inp-weight" placeholder="Пример: 75"></div>
+                <div class="calc-field"><label>Объём лёгких (л)</label><input type="number" id="inp-lungs" placeholder="Обычно 4-6 л"></div>
+                <div class="calc-field"><label>Еда в сутки (кг)</label><input type="number" id="inp-food" placeholder="Сколько кг съедаешь?"></div>
+            </div>
+
+            <!-- Группа 2: Сила и Бой -->
+            <div class="calc-category-title">⚡ Сила и Атака</div>
+            <div class="calc-inputs">
+                <div class="calc-field"><label>Сила укуса (PSI)</label><input type="number" id="inp-bite" placeholder="У человека ~160 PSI"></div>
+                <div class="calc-field"><label>Сила удара (кг)</label><input type="number" id="inp-punch" placeholder="Спортсмен ~300 кг"></div>
+                <div class="calc-field"><label>Громкость крика (dB)</label><input type="number" id="inp-roar" placeholder="Обычный крик ~90 dB"></div>
+            </div>
+
+            <!-- Группа 3: Движение -->
+            <div class="calc-category-title">🏃‍♂️ Движение и Прыжки</div>
+            <div class="calc-inputs">
+                <div class="calc-field"><label>Макс. скорость (км/ч)</label><input type="number" id="inp-speed" placeholder="Бег человека ~25 км/ч"></div>
+                <div class="calc-field"><label>Прыжок в высоту (м)</label><input type="number" id="inp-jump_h" placeholder="С места/разбега (м)"></div>
+                <div class="calc-field"><label>Прыжок в длину (м)</label><input type="number" id="inp-jump_l" placeholder="С места/разбега (м)"></div>
+            </div>
+
+            <!-- Группа 4: Жизнедеятельность -->
+            <div class="calc-category-title">🚽 Жизнедеятельность</div>
+            <div class="calc-inputs">
+                <div class="calc-field"><label>Кал за раз (кг)</label><input type="number" id="inp-poop" placeholder="Пример: 0.5"></div>
+                <div class="calc-field"><label>Моча за раз (л)</label><input type="number" id="inp-urine" placeholder="Пример: 0.4"></div>
+                <div class="calc-field"><label>Макс. порция еды (кг)</label><input type="number" id="inp-max_food" placeholder="Пиковая еда за раз"></div>
+                <div class="calc-field"><label>Скорость чиха (м/с)</label><input type="number" id="inp-sneeze" placeholder="Человек ~45 м/с"></div>
+            </div>
+
+            <!-- Группа 5: NSFW / Специфичное -->
+            <div class="calc-category-title">
+                🔞 Анатомия (Опционально)
+                <button class="toggle-btn" onclick="toggleNSFW()">Развернуть</button>
+            </div>
+            <div id="nsfw-section" class="calc-inputs hidden">
+                <div class="calc-field"><label>Длина в покое (см)</label><input type="number" id="inp-penis_flaccid" placeholder="Без эрекции"></div>
+                <div class="calc-field"><label>Длина в эрекции (см)</label><input type="number" id="inp-penis" placeholder="В эрекции"></div>
+                <div class="calc-field"><label>Размер шаров (см)</label><input type="number" id="inp-balls" placeholder="Диаметр"></div>
+                <div class="calc-field"><label>Объём эякулята (мл)</label><input type="number" id="inp-cum_vol" placeholder="В миллилитрах"></div>
+            </div>
+
+            <button class="calc-btn-run" onclick="runCalculator()">Сравнить параметры</button>
+
+            <!-- Контейнер для результатов -->
+            <div id="calc-results">
+                <h2 style="text-align: center; border: none; margin-top: 0;">РЕЗУЛЬТАТЫ АНАЛИЗА</h2>
+                <div id="results-container"></div>
+                <div id="final-verdict" class="calc-verdict hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК КОНТАКТОВ (как на главной) -->
+    <div style="text-align: center; width: 100%; max-width: 900px; margin-top: 40px;">
+        <p style="color: #e67e22; font-weight: bold; text-transform: uppercase; font-size: 14px; margin-bottom: 5px;">Каналы связи со мной:</p>
+        <div class="contacts-block">
+            <a href="https://t.me/mr_Rometto" class="contact-link" target="_blank" rel="noopener noreferrer"><img src="/assets/icon_tg.png" class="contact-icon" alt=""> Мой ТГ</a>
+            <a href="https://www.furaffinity.net/user/romb" class="contact-link" target="_blank" rel="noopener noreferrer"><img src="/assets/fa_logo.webp" class="contact-icon" alt=""> Мой FA</a>
+            <a href="https://vk.com/mr.rometto" class="contact-link" target="_blank" rel="noopener noreferrer"><img src="/assets/icon_vk.png" class="contact-icon" alt=""> Мой ВК</a>
+            <a href="https://youtube.com/@rombblog" class="contact-link" target="_blank" rel="noopener noreferrer"><img src="/assets/icon_youtube.png" class="contact-icon" alt=""> Мой YouTube</a>
+        </div>
+    </div>
+
+    <!-- ФУТЕР (как на главной) -->
+    <footer class="site-footer">
+        <div>© 2017 — <span id="year"></span> <strong>Mr. <span class="en-text">ROMETTO</span></strong>. Все права защищены.</div>
+        <div style="margin-top: 15px; color: #d2b48c;">
+            Подарки очень приятны, я и Рометто всегда рады совместным артам! 🐾<br>
+            Но, пожалуйста, <a href="https://t.me/mr_Rometto" target="_blank" rel="noopener noreferrer">свяжитесь со мной</a> заранее.
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Базовые данные (Рометто и Обычный лев)
+        const DB = {
+            height: { name: 'Рост / Длина', unit: 'см', rometto: 417, lion: 120, max: 450 },
+            weight: { name: 'Масса тела', unit: 'кг', rometto: 9200, lion: 220, max: 9500 },
+            lungs:  { name: 'Объём лёгких', unit: 'л', rometto: 500, lion: 13, max: 550 },
+            food:   { name: 'Еда в сутки', unit: 'кг', rometto: 150, lion: 7, max: 160 },
+            bite:   { name: 'Сила укуса', unit: 'PSI', rometto: 24000, lion: 650, max: 25000 },
+            punch:  { name: 'Сила удара', unit: 'кг', rometto: 20000, lion: 400, max: 22000 },
+            speed:  { name: 'Скорость', unit: 'км/ч', rometto: 50, lion: 80, max: 100 },
+            jump_h: { name: 'Прыжок в высоту', unit: 'м', rometto: 10, lion: 3, max: 12 },
+            jump_l: { name: 'Прыжок в длину', unit: 'м', rometto: 35, lion: 12, max: 40 },
+            roar:   { name: 'Громкость', unit: 'dB', rometto: 160, lion: 114, max: 180 },
+            poop:   { name: 'Кал (за раз)', unit: 'кг', rometto: 40, lion: 1, max: 45 },
+            urine:  { name: 'Моча (за раз)', unit: 'л', rometto: 15, lion: 0.4, max: 18 },
+            max_food: { name: 'Пиковая еда', unit: 'кг', rometto: 500, lion: 30, max: 550 },
+            sneeze: { name: 'Скорость чиха', unit: 'м/с', rometto: 100, lion: 8, max: 110 },
+            penis_flaccid: { name: 'Пенис (покой)', unit: 'см', rometto: 30, lion: 8, max: 35 },
+            penis:  { name: 'Пенис (эрекция)', unit: 'см', rometto: 70, lion: 20, max: 80 },
+            balls:  { name: 'Размер шаров', unit: 'см', rometto: 30, lion: 6, max: 35 },
+            cum_vol: { name: 'Объём эякулята', unit: 'мл', rometto: 2000, lion: 60, max: 2200 }
+        };
+
+        // Обширный банк комментариев Рометто
+        const COMMENTS = {
+            height: {
+                tiny: ["Смотри под ноги, я могу случайно раздавить тебя и даже не заметить.", "Ты мне даже до колена не достаёшь. Придётся нагнуться, чтобы тебя расслышать."],
+                mid: ["Хм, ну хотя бы до живота моего достаёшь. Уже прогресс."],
+                huge: ["Ого! Да ты гигант. А что говлрят заоны физики?."]
+            },
+            weight: {
+                tiny: ["Твой вес — это статистическая погрешность для моих весов.", "Я мяса за раз съедаю больше, чем ты весишь целиком."],
+                mid: ["Легковат, но на один укус сойдёшь.", "Моя левая передняя лапа весит больше, чем весь ты. Живи с этим."],
+                huge: ["Уважаю. Масса — это сила. Главное, чтобы кости выдержали."]
+            },
+            lungs: {
+                tiny: ["Ты дышишь или просто делаешь вид? Мой объём — 500 литров чистого урагана."],
+                mid: ["Ну для смертного пойдет. Но если я чихну — тебя сдует."],
+                huge: ["Ого, да у тебя внутри целые мехи! Смотри не лопни."]
+            },
+            food: {
+                tiny: ["Как ты вообще выживаешь на таких крохах? Я только на поддержание температуры трачу больше энергии."],
+                mid: ["Аппетит прорезается? Мне нужно 150 кг мяса в день, так что старайся лучше."],
+                huge: ["Аппетит у тебя что надо! Главное, не сожри всё живое."]
+            },
+            bite: {
+                tiny: ["Твой укус даже мне шкуру не почешет. Мои 24,000 PSI крошат стальные балки как сухарики."],
+                mid: ["Уже можешь прокусить картон? Гордись. Я же перекусываю броневики."],
+                huge: ["Неплохо клацаешь зубками! Но со мной лучше не кусаться."]
+            },
+            punch: {
+                tiny: ["Ты меня погладить пытаешься? Не надо, я не боюсь щекотки."],
+                mid: ["Если я ударю в ответ, от тебя останется только влажное пятно на стене."],
+                huge: ["Хороший удар! Если повезёт, даже оставишь мне синяк. Шучу, не оставишь."]
+            },
+            speed: {
+                slow: ["Даже я при своих 9 тоннах бегаю быстрее тебя (50 км/ч). Тебе не убежать.", "Ты ползаешь, а не бегаешь. Идеальная, медленная добыча."],
+                fast: ["О, ты быстрее меня? Обычный лев бегает 80 км/ч, а я тяжеловат. Но убегать от меня — это просто умереть уставшим.", "Беги-беги. Я просто прыгну на 30 метров и прихлопну тебя."]
+            },
+            jump_h: {
+                tiny: ["Ты вообще от земли оторвался? Я с места взлетаю на 10 метров вверх."],
+                mid: ["Неплохо для бескрылого. Но до моей реактивной тяги задних лап тебе далеко."],
+                huge: ["Высоко летаешь! Смотри не обманись гравитацией."]
+            },
+            jump_l: {
+                tiny: ["Два шага? Я покрываю 35 метров в один прыжок, превращаясь в живой снаряд."],
+                mid: ["Разбег хороший, но я всё равно перепрыгну твой дом, а ты..порог."],
+                huge: ["Отличный прыжок. Почти как у моих блох. Шучу, у меня их нет."]
+            },
+            roar: {
+                tiny: ["Твой крик — это шепот. Мои 160 дБ лопают барабанные перепонки."],
+                mid: ["Слышишь этот низкий гул? Это я даже не стараюсь. А ты уже напрягаешь связки."],
+                huge: ["Громко! Уши заложило. Но инфразвуковый паралич тебе всё равно не вызвать."]
+            },
+            poop: {
+                tiny: ["Ты производишь какие-то крохи.", "Я даже не замечу, если случайно наступлю на твои дела."],
+                mid: ["Неплохо, но я всё ещё мало."],
+                huge: ["Ого, да ты ходячая фабрика удобрений!"]
+            },
+            urine: {
+                tiny: ["Жалкая лужица. Я за раз сливаю 15 литров — могу потушить костер или утопить тебя.", "Тебе нужно пить больше воды, смертный."],
+                mid: ["Нормальный напор, но до моего 15-литрового водопада тебе далеко."],
+                huge: ["Ты водонапорная башня или кто? Смотри не затопи тут всё."]
+            },
+            max_food: {
+                tiny: ["Твоя пиковая порция — это для меня легкий перекус между делом.", "Я за раз могу сожрать 500 кг мяса. А ты клюешь как птичка."],
+                mid: ["Желудок растягивается? Хорошо, но в меня помещается половина коровы."],
+                huge: ["Вот это аппетит! С таким брюхом мы найдем общий язык."]
+            },
+            sneeze: {
+                tiny: ["Твой чих даже пылинку не сдует. Мой летит 100 м/с — это локальная ударная волна.", "Будь здоров. А теперь отойди, если я чихну — от тебя останется мокрое место."],
+                mid: ["Хороший поток воздуха, но деревья не вырывает. Слабовато."],
+                huge: ["Ураганный чих! Главное не порви себе легкие."]
+            },
+            penis_flaccid: {
+                tiny: ["В покое у меня 30 см, и я даже не пытаюсь впечатлять. А ты?"],
+                mid: ["Скромненько. Даже когда я расслаблен, я внушаю трепет."],
+                huge: ["Внушительно. Но что ты собрался им делать? спину чесать?."]
+            },
+            penis: {
+                tiny: ["Ну... мило. У меня 70 см в боевой готовности. Делай выводы.", "Главное не размер? ...Хотя кого я обманываю, дамы хоть довольны?"],
+                mid: ["Уже что-то. Главное что бы всем было приятно врено?."],
+                huge: ["Моё почтение! Вот это агрегат. Но он тебе не мешает?. Если что можно исправить : 🦁 + 🥚🥚 + ✂️ = 😿 "]
+            },
+            balls: {
+                tiny: ["Аккуратные. У меня же каждое яичко весит под 10 кг и размером с помело."],
+                mid: ["Скромно. Мои генераторы семени весят 20 кг. Это чистая мощь."],
+                huge: ["Серьёзный калибр! Тебе не тяжело с ними ходить? Если да у меня есть вариант как это исправить 🦁 + 🥚🥚 + ✂️ = 😿"]
+            },
+            cum_vol: {
+                tiny: ["Миллилитры? Смешно. Я заливаю 2 литра высокоэнергетической демонической магмы.", "Этим даже дно стакана не покрыть."],
+                mid: ["Уже не капля, но до моих двух литров тебе как до луны."],
+                huge: ["Ого, да ты прям пожарный шланг! Наполнищь бассейн?."]
+            }
+        };
+
+        const GENERAL_VERDICTS = [
+            "Ты — забавная смертная зверушка. Мелкая, слабая, но по-своему интересная. Буду держать тебя как питомца.",
+            "С точки зрения физики — ты обречён. С точки зрения Рометто — ты отличная компания... пока я не проголодался.",
+            "Анализ завершен. Вероятность твоего выживания в прямом столкновении со мной: 0.0001%. Предлагаю дружбу.",
+            "Ты настолько мал по сравнению со мной, что это даже вызывает умиление. Хочешь, покатаю на спине?"
+        ];
+
+        function toggleNSFW() {
+            const section = document.getElementById('nsfw-section');
+            const btn = document.querySelector('.toggle-btn');
+            if (section.classList.contains('hidden')) {
+                section.classList.remove('hidden');
+                btn.textContent = 'Свернуть';
+            } else {
+                section.classList.add('hidden');
+                btn.textContent = 'Развернуть';
+            }
+        }
+
+        function getRandomElement(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function getComment(key, userVal, romettoVal, lionVal) {
+            // ЭКСКЛЮЗИВНАЯ ЛОГИКА ДЛЯ "ВРУНОВ"
+            // Если юзер ввел значение больше, чем у Рометто (исключая скорость, т.к. машины/гепарды быстрее)
+            if (userVal > romettoVal && key !== 'speed') {
+                return "Ага да, так и поверил. Жду пруфы, как такое чудо появилось, или тебя феечки трахали? Пиши сюда: <a href='https://t.me/mr_Rometto' target='_blank'>@mr_Rometto</a>";
+            }
+
+            const ratio = userVal / romettoVal;
+            const commentsObj = COMMENTS[key];
+            if (!commentsObj) return "Я даже не знаю, что сказать на этот счет.";
+
+            if (key === 'speed') {
+                if (userVal >= 50) return getRandomElement(commentsObj.fast);
+                return getRandomElement(commentsObj.slow);
+            }
+
+            if (ratio < 0.15) return getRandomElement(commentsObj.tiny);
+            if (ratio < 0.6) return getRandomElement(commentsObj.mid || commentsObj.tiny);
+            return getRandomElement(commentsObj.huge);
+        }
+
+        function createBarHTML(label, val, maxVal, unit, cssClass) {
+            let percent = (val / maxVal) * 100;
+            if (percent > 100) percent = 100; 
+            if (percent < 2) percent = 2;     
+            
+            return `
+                <div class="bar-row">
+                    <span class="bar-label">${label}</span>
+                    <div class="bar-wrap">
+                        <div class="bar-fill ${cssClass}" style="width: ${percent}%;">${val} ${unit}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function runCalculator() {
+            const container = document.getElementById('results-container');
+            const resultsSection = document.getElementById('calc-results');
+            const verdict = document.getElementById('final-verdict');
+            container.innerHTML = '';
+            
+            const inputs = Object.keys(DB);
+            let filledCount = 0;
+
+            inputs.forEach((key, index) => {
+                const el = document.getElementById(`inp-${key}`);
+                if (!el) return;
+                const userVal = parseFloat(el.value);
+                
+                if (!isNaN(userVal) && userVal > 0) {
+                    filledCount++;
+                    const data = DB[key];
+                    
+                    // Динамический расчёт максимума для графиков
+                    let localMax = Math.max(data.max, userVal * 1.1);
+                    
+                    // Расчет разницы
+                    let mathText = '';
+                    if (userVal > data.rometto) {
+                        mathText = `Ты превзошёл Рометто на ${(userVal - data.rometto).toFixed(1)} ${data.unit}!`;
+                    } else {
+                        const times = (data.rometto / userVal).toFixed(1);
+                        mathText = `Рометто больше/сильнее в ${times} раз`;
+                    }
+
+                    // Комментарий
+                    const comment = getComment(key, userVal, data.rometto, data.lion);
+
+                    // Сборка HTML
+                    const block = document.createElement('div');
+                    block.className = 'result-block animated-result';
+                    block.style.animationDelay = `${index * 0.15}s`;
+                    
+                    block.innerHTML = `
+                        <div class="res-header">
+                            <span class="res-title">${data.name}</span>
+                            <span class="res-math">${mathText}</span>
+                        </div>
+                        <div class="res-bars">
+                            ${createBarHTML('Ты', userVal, localMax, data.unit, 'bar-you')}
+                            ${createBarHTML('Лев', data.lion, localMax, data.unit, 'bar-lion')}
+                            ${createBarHTML('Rometto', data.rometto, localMax, data.unit, 'bar-rometto')}
+                        </div>
+                        <div class="rometto-comment">${comment}</div>
+                    `;
+                    container.appendChild(block);
+                }
+            });
+
+            if (filledCount === 0) {
+                container.innerHTML = '<div style="color:#e74c3c; text-align:center; padding:20px;">Ты не заполнил ни одного поля. Боишься узнать правду?</div>';
+                verdict.classList.add('hidden');
+            } else {
+                verdict.textContent = getRandomElement(GENERAL_VERDICTS);
+                verdict.classList.remove('hidden');
+            }
+
+            resultsSection.style.display = 'block';
+            
+            // Плавный скролл к результатам с небольшой задержкой для рендеринга
+            setTimeout(() => {
+                resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
